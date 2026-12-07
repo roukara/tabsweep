@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tabsweep</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <main class="panel">
+    <header class="head">
+      <h1 class="brand">Tabsweep</h1>
+      <p class="count" id="count" aria-live="polite"></p>
+    </header>
+
+    <ul class="list" id="list" role="listbox" aria-multiselectable="true"
+        aria-label="Tabs in this window" tabindex="0"></ul>
+
+    <footer class="foot">
+      <p class="notice" id="notice" role="status"></p>
+      <div class="cta-wrap">
+        <button type="button" class="cta" id="run" disabled>Copy</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

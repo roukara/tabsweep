@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Tabsweep dev</title>
+  <style>
+    body { font: 14px/1.6 system-ui, sans-serif; margin: 0; display: flex; gap: 24px; padding: 24px; background: #e4e6e9; }
+    @media (prefers-color-scheme: dark) { body { background: #0c0d0f; color: #ddd; } }
+    figure { margin: 0; }
+    figcaption { font: 12px ui-monospace, monospace; opacity: .6; margin-bottom: 8px; }
+    iframe { border: 0; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.18); background: transparent; }
+  </style>
+</head>
+<body>
+  <!-- dev サーバー専用のプレビュー画面。build の入力には含めていないので dist には出ない -->
+  <figure>
+    <figcaption><a href="./popup.html">popup.html</a> · 400 × 560</figcaption>
+    <iframe src="./popup.html" width="400" height="560" title="popup"></iframe>
+  </figure>
+  <figure style="flex:1">
+    <figcaption><a href="./options.html">options.html</a></figcaption>
+    <iframe src="./options.html" width="100%" height="760" title="options"></iframe>
+  </figure>
+</body>
+</html>
