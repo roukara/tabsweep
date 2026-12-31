@@ -13,7 +13,9 @@ function renderDomains() {
   $domains.textContent = "";
   for (const d of domains) {
     const li = document.createElement("li");
+    li.className = "item";
     const name = document.createElement("span");
+    name.className = "text";
     name.textContent = d;
     const del = document.createElement("button");
     del.type = "button";
@@ -30,25 +32,32 @@ function renderDomains() {
   }
 }
 
+function showHint(message: string) {
+  $hint.textContent = message;
+  $input.setAttribute("aria-invalid", String(message !== ""));
+}
+
 $form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const d = normalizeDomain($input.value);
   if (!d) {
-    $hint.textContent = "Enter a domain.";
+    showHint("Enter a website, such as example.com.");
+    $input.focus();
     return;
   }
   if (domains.includes(d)) {
-    $hint.textContent = `${d} is already in the list.`;
+    showHint(`${d} is already in the list.`);
+    $input.focus();
     return;
   }
   domains = [...domains, d];
   await saveSettings({ autoCheckDomains: domains });
   $input.value = "";
-  $hint.textContent = "";
+  showHint("");
   renderDomains();
 });
 
-$input.addEventListener("input", () => { $hint.textContent = ""; });
+$input.addEventListener("input", () => { showHint(""); });
 
 for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="format"]')) {
   radio.addEventListener("change", () => {

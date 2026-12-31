@@ -72,9 +72,9 @@
   - チェックボックス
   - favicon（なければ汎用アイコン）
   - タイトル（1行、はみ出した部分は省略）
-  - ドメイン（グレーの小さな文字）
-- 固定タブ、アクティブなタブ（ポップアップを開いたときに表示していたタブ）には小さなバッジを付ける
-- ヘッダーに選択件数を表示する: `5 / 18 selected`
+  - ドメイン（タイトルの下に、グレーの小さな文字）
+- 固定タブは `Pinned`、アクティブなタブ（ポップアップを開いたときに表示していたタブ）は `Current tab` と、ドメインの前に言葉で示す
+- ヘッダーに選択件数（`5 of 18 selected`）、`Select All` / `Deselect All`、設定画面を開くボタンを置く
 
 ### F3. 初期チェック（設定で決められる）
 - 設定画面で**「このサイトから開かれたタブを最初からチェックする」ドメインのリスト**を登録できる
@@ -89,7 +89,7 @@
 1. チェックしたタブを、タブバーの順で並べて文字列にする（形式は F6）
 2. `navigator.clipboard.writeText()` でクリップボードに書き込む
 3. **書き込みが成功し、かつ設定「コピーしたタブを閉じる」がオンのときだけ** `chrome.tabs.remove(チェックしたタブのID)` を実行する
-4. `window.close()` でポップアップを閉じる（設定がオフでも閉じる）
+4. `window.close()` でポップアップを閉じる（設定がオフでも閉じる）。オフのときは画面に変化がないので、閉じる前にボタンを短時間 `Copied` にして完了を伝える
 
 - 1件もチェックしていないときは何もしない（Enterを押しても反応しない。ボタンも無効表示）
 - `chrome.tabs.remove(ids)` がまとめて失敗したとき（すでに閉じられたタブが混ざっている等）は、1つずつ閉じ直して失敗は無視する
@@ -123,24 +123,25 @@ UIのラベルはすべて英語にする。
 
 ```
 ┌──────────────────────────────────────────┐
-│ Tabsweep                  5 / 18 selected │
-├──────────────────────────────────────────┤
-│ ☐ ⚫ ホーム / X                 📌 x.com  │
-│ ☑ 🔵 AIエージェントの設計原則…   zenn.dev │
-│ ☑ 🟢 WebGPUで始める…           qiita.com │
-│ ☐ 🔴 Gmail - 受信トレイ  ◉ mail.google… │  ← ◉ = アクティブなタブ
-│ ☑ 🔵 The state of CSS…         web.dev  │
+│ Select Tabs to Copy     (Select All  ⚙︎) │  ← 浮いたガラスの部品
+│ 5 of 18 selected                         │
+│ ☐ ⚫ ホーム / X                          │
+│      Pinned · x.com                      │
+│ ☑ 🔵 AIエージェントの設計原則と実装…     │
+│      zenn.dev                            │
+│ ☐ 🔴 Gmail - 受信トレイ                  │
+│      Current tab · mail.google.com       │
 │   …                                      │
-├──────────────────────────────────────────┤
-│                              [ Copy (5) ] │
+│                  ( Copy & Close 5 Tabs ) │  ← 色付きのガラス
 └──────────────────────────────────────────┘
 ```
 
-- 幅: 400px、高さ: 最大560px（はみ出す分は一覧部分だけスクロール）
+- 幅: 400px、高さ: 最大560px。一覧は上下に浮いた操作部品の下をくぐってスクロールする
+- 見出しはアプリ名ではなく、ここですること（`Select Tabs to Copy`）を書く
 - フォーカスしている行は背景色で強調し、スクロール位置もフォーカスに合わせる
-- タイトルは表示中のタブのもの（タブ側の言語のまま）。固定・アクティブのバッジはドメインの左に細い線のアイコンで出す
-- フッターにキー操作のヒントは出さない（どれも一般的な操作で、この拡張だけのものではないため）。フッターに出すのは、全タブを選んだときの注意とエラーだけ
-- コピーボタンのラベルは `Copy (n)`。0件のときは `Copy` で、押せない状態にする
+- タイトルは表示中のタブのもの（タブ側の言語のまま）。未選択の行も薄くしない（無効に見えるため）
+- フッターにキー操作のヒントは出さない。ボタンの左に出すのは、全タブを選んだときの注意とエラーだけ
+- コピーボタンは、押すと起きることをそのまま書く。タブを閉じる設定なら `Copy & Close n Tabs`、閉じない設定なら `Copy n Links`（重複を除いた件数）。0件のときは件数を省き、押せない状態にする
 - システムのダークモード設定に合わせて表示を切り替える（`prefers-color-scheme`）
 
 ### 5.2 設定画面
@@ -148,21 +149,19 @@ UIのラベルはすべて英語にする。
 ```
 Tabsweep Settings
 
-■ Auto-check sites
-  Tabs opened from these sites are checked when the popup opens.
-  [ x.com          ] [Remove]
-  [ twitter.com    ] [Remove]
-  [ New domain     ] [Add]
+Copying
+  (●) Markdown list   - [Title](https://example.com)
+  ( ) URLs only       https://example.com
+  Close tabs after copying                 [ON]
 
-■ Copy format
-  (●) Markdown list   - [Title](URL)
-  ( ) URLs only
+Select Automatically
+  Tabs you open from links on these sites are already selected…
+  x.com                                [Remove]
+  twitter.com                          [Remove]
+  [ example.com                      ] [Add]
 
-■ After copying
-  [✓] Close copied tabs
-
-■ Shortcut
-  Current: ⌥⇧S   [Change →]
+Keyboard Shortcut
+  Open Tabsweep                 ⌥⇧S  [Change…]
 ```
 
 - ドメインは入力時に整える: 前後の空白、`https://`、パス、末尾の `/` を取り除いて小文字にする
@@ -178,12 +177,13 @@ Tabsweep Settings
 | `↑` / `↓`（`k` / `j`） | フォーカスを上下に移動 |
 | `Space` | フォーカス中のタブのチェックを切り替え |
 | `A` | 全部チェック済みなら全解除、そうでなければ全部チェック |
+| `⌘A` / `Ctrl+A` | 全部チェック |
 | `Enter` | コピーする（設定がオンならタブも閉じる） |
 | `Esc` | 何もせずポップアップを閉じる（ブラウザ標準の動作） |
 | `Home` / `End` | 先頭 / 末尾へ移動 |
 
-- cmd / ctrl / alt を押しながらの入力は無視する（Chromeのショートカットとぶつけないため）
-- コピーボタンにフォーカスがあるときの `Enter` / `Space` は、ボタン標準の動作（コピー）に任せる
+- `⌘A` / `Ctrl+A` 以外は、cmd / ctrl / alt を押しながらの入力を無視する（Chromeのショートカットとぶつけないため）
+- ボタンにフォーカスがあるときの `Enter` / `Space` は、ボタン標準の動作に任せる
 - 実装はリスト全体を1つのフォーカス対象（`role="listbox"` + `aria-multiselectable="true"`）にし、各行は `role="option"` と `aria-selected` で表す。フォーカス中の行は `aria-activedescendant` で示す
 - 行をクリックすると、その行のチェックを切り替えてフォーカスもそこへ移す
 
@@ -246,7 +246,7 @@ type TabRow = {
 type PopupState = {
   rows: TabRow[];
   focusIndex: number;
-  status: "idle" | "copying" | "error";
+  status: "idle" | "copying" | "copied" | "error";
   errorMessage?: string;
 };
 ```
@@ -280,7 +280,7 @@ status = "copying"（二重に実行されないようにする）
         ↓
 clipboard.writeText
    ├─ 失敗 → status="error"、メッセージを表示、タブは閉じない
-   └─ 成功 → closeAfterCopy なら chrome.tabs.remove(ids) → window.close()
+   └─ 成功 → closeAfterCopy なら chrome.tabs.remove(ids)、でなければ「Copied」を表示 → window.close()
 ```
 
 ---
@@ -329,6 +329,7 @@ tabsweep/
 │  └─ icons/
 ├─ src/                  # Vite の root
 │  ├─ index.html         # dev 専用のプレビュー画面（build には含めない）
+│  ├─ tokens.css         # 共通の色・フォント・ボタン
 │  ├─ popup.html / popup.css
 │  ├─ popup.ts           # 一覧の描画、キー操作、コピーと閉じる処理
 │  ├─ options.html / options.css
@@ -377,7 +378,7 @@ tabsweep/
 - [ ] Xのタブから cmd+click で開いたタブだけが、最初からチェックされている
 - [ ] 設定画面でドメインを追加・削除すると、次にポップアップを開いたときに反映される
 - [ ] Enterで、チェックしたタブがタブバーの順でクリップボードに入り、それらのタブとポップアップが閉じる
-- [ ] 設定で「Close copied tabs」をオフにすると、コピーだけしてタブは閉じない
+- [ ] 設定で「Close tabs after copying」をオフにすると、コピーだけしてタブは閉じない
 - [ ] クリップボードへの書き込みに失敗したとき、タブは1つも閉じない
 - [ ] 固定タブとアクティブなタブは、最初からチェックされることはない
 - [ ] 他のウィンドウのタブは一覧に出ない

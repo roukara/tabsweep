@@ -4,44 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tabsweep Settings</title>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="options.css">
   <script type="module" src="options.ts"></script>
 </head>
 <body>
   <main class="wrap">
-    <h1 class="brand">Tabsweep <span>Settings</span></h1>
+    <h1>Tabsweep Settings</h1>
 
-    <section class="card" aria-labelledby="h-domains">
-      <h2 id="h-domains">Auto-check sites</h2>
-      <p class="desc">Tabs opened from these sites are checked when the popup opens.</p>
-      <ul class="domains" id="domains"></ul>
-      <form class="add" id="add-form">
-        <label class="sr" for="add-input">New domain</label>
-        <input id="add-input" type="text" placeholder="New domain (e.g. news.ycombinator.com)"
-               autocomplete="off" spellcheck="false" autocapitalize="off" required>
-        <button type="submit">Add</button>
-      </form>
-      <p class="hint" id="add-hint" role="status"></p>
-    </section>
-
-    <section class="card" aria-labelledby="h-format">
-      <h2 id="h-format">Copy format</h2>
-      <div class="radios" role="radiogroup" aria-labelledby="h-format">
-        <label><input type="radio" name="format" value="markdown"> Markdown list <code>- [Title](URL)</code></label>
-        <label><input type="radio" name="format" value="url"> URLs only <code>URL</code></label>
+    <section aria-labelledby="h-copy">
+      <h2 id="h-copy">Copying</h2>
+      <div class="group">
+        <div role="radiogroup" aria-label="Copy format">
+          <label class="item">
+            <input type="radio" name="format" value="markdown">
+            <span class="text">Markdown list <small>- [Title](https://example.com)</small></span>
+          </label>
+          <label class="item">
+            <input type="radio" name="format" value="url">
+            <span class="text">URLs only <small>https://example.com</small></span>
+          </label>
+        </div>
+        <label class="item">
+          <span class="text">Close tabs after copying
+            <small>You can reopen a closed tab from Chrome’s History menu.</small></span>
+          <input type="checkbox" role="switch" class="switch" id="close-after-copy">
+        </label>
       </div>
     </section>
 
-    <section class="card" aria-labelledby="h-after">
-      <h2 id="h-after">After copying</h2>
-      <label class="check"><input type="checkbox" id="close-after-copy"> Close copied tabs</label>
+    <section aria-labelledby="h-domains">
+      <h2 id="h-domains">Select Automatically</h2>
+      <p class="desc">Tabs you open from links on these sites are already selected when you open Tabsweep.</p>
+      <div class="group">
+        <ul class="domains" id="domains"></ul>
+        <form class="item" id="add-form" novalidate>
+          <label class="sr" for="add-input">Website</label>
+          <input id="add-input" type="text" placeholder="example.com" aria-describedby="add-hint"
+                 autocomplete="off" spellcheck="false" autocapitalize="off">
+          <button type="submit">Add</button>
+        </form>
+      </div>
+      <p class="hint" id="add-hint" role="status"></p>
     </section>
 
-    <section class="card" aria-labelledby="h-shortcut">
-      <h2 id="h-shortcut">Shortcut</h2>
-      <div class="shortcut">
-        <span>Current: <kbd id="shortcut">Not set</kbd></span>
-        <button type="button" id="open-shortcuts">Change →</button>
+    <section aria-labelledby="h-shortcut">
+      <h2 id="h-shortcut">Keyboard Shortcut</h2>
+      <div class="group">
+        <div class="item">
+          <span class="text">Open Tabsweep</span>
+          <kbd id="shortcut">Not set</kbd>
+          <button type="button" id="open-shortcuts">Change…</button>
+        </div>
       </div>
     </section>
   </main>

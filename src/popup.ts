@@ -17,7 +17,7 @@ type TabRow = {
 type PopupState = {
   rows: TabRow[];
   focusIndex: number;
-  status: "idle" | "copying" | "error";
+  status: "idle" | "copying" | "copied" | "error";
   errorMessage?: string;
 };
 
@@ -25,17 +25,18 @@ const state: PopupState = { rows: [], focusIndex: 0, status: "idle" };
 let copyFormat: CopyFormat = "markdown";
 let closeAfterCopy = true;
 
+/** タブを閉じない設定のとき、「Copied」を見せておく時間 */
+const COPIED_MS = 700;
+
 const $list = document.getElementById("list") as HTMLUListElement;
 const $count = document.getElementById("count") as HTMLElement;
 const $notice = document.getElementById("notice") as HTMLElement;
+const $selectAll = document.getElementById("select-all") as HTMLButtonElement;
+const $settings = document.getElementById("settings") as HTMLButtonElement;
 const $run = document.getElementById("run") as HTMLButtonElement;
 
 const ICON_GLOBE =
   '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M1.75 8h12.5M8 1.75c2 2.2 2 10.3 0 12.5M8 1.75c-2 2.2-2 10.3 0 12.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
-const ICON_PIN =
-  '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5h4l-.6 4 2.1 2.2H4.5l2.1-2.2zM8 8.7v4.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-const ICON_ACTIVE =
-  '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2.25" fill="currentColor"/></svg>';
 
 async function resolveOpenerHost(
   tab: chrome.tabs.Tab,
@@ -119,20 +120,22 @@ function buildList() {
       fav.innerHTML = ICON_GLOBE;
     }
 
+    const text = document.createElement("span");
     const title = document.createElement("span");
     title.className = "title";
     title.textContent = row.title || row.url;
+    const detail = document.createElement("span");
+    detail.className = "detail";
+    // 固定・表示中は、覚える必要のあるアイコンではなく言葉で示す。
+    // 長いドメインで省略されても残るように先に置く
+    detail.textContent = [
+      row.active && "Current tab",
+      row.pinned && "Pinned",
+      hostOf(row.url) || row.url,
+    ].filter(Boolean).join(" · ");
+    text.append(title, detail);
 
-    const meta = document.createElement("span");
-    meta.className = "meta";
-    if (row.pinned) meta.append(badge(ICON_PIN, "Pinned tab"));
-    if (row.active) meta.append(badge(ICON_ACTIVE, "Active tab"));
-    const domain = document.createElement("span");
-    domain.className = "domain";
-    domain.textContent = hostOf(row.url) || row.url;
-    meta.append(domain);
-
-    li.append(box, fav, title, meta);
+    li.append(box, fav, text);
     li.addEventListener("click", () => {
       state.focusIndex = i;
       toggle(i);
@@ -142,16 +145,16 @@ function buildList() {
   });
 }
 
-function badge(svg: string, label: string): HTMLElement {
-  const b = document.createElement("span");
-  b.className = "badge";
-  b.innerHTML = svg;
-  b.title = label;
-  const sr = document.createElement("span");
-  sr.className = "sr";
-  sr.textContent = label;
-  b.append(sr);
-  return b;
+/** 押すと何が起きるかを、そのままボタンの言葉にする */
+function runLabel(rows: TabRow[]): string {
+  if (state.status === "copied") return "Copied";
+  if (closeAfterCopy) {
+    const n = rows.length;
+    return n === 0 ? "Copy & Close Tabs" : `Copy & Close ${n} ${n === 1 ? "Tab" : "Tabs"}`;
+  }
+  // 同じ URL は1つにまとめてコピーされるので、その件数を示す
+  const n = new Set(rows.map((r) => r.url)).size;
+  return n === 0 ? "Copy Links" : `Copy ${n} ${n === 1 ? "Link" : "Links"}`;
 }
 
 function checkedRows() {
@@ -159,9 +162,11 @@ function checkedRows() {
 }
 
 function render() {
-  const n = checkedRows().length;
+  const checked = checkedRows();
+  const n = checked.length;
   const total = state.rows.length;
-  $count.textContent = `${n} / ${total} selected`;
+  $count.textContent = `${n} of ${total} selected`;
+  $selectAll.textContent = n === total ? "Deselect All" : "Select All";
 
   state.rows.forEach((row, i) => {
     const li = $list.children[i] as HTMLElement;
@@ -172,14 +177,15 @@ function render() {
     $list.setAttribute("aria-activedescendant", `row-${state.focusIndex}`);
   }
 
-  $run.disabled = n === 0 || state.status === "copying";
-  $run.textContent = n > 0 ? `Copy (${n})` : "Copy";
+  $run.disabled = n === 0 || state.status === "copying" || state.status === "copied";
+  $run.classList.toggle("is-done", state.status === "copied");
+  $run.textContent = runLabel(checked);
 
   if (state.status === "error") {
     $notice.textContent = state.errorMessage ?? "";
     $notice.className = "notice is-error";
   } else if (closeAfterCopy && n > 0 && n === total) {
-    $notice.textContent = "All tabs will be closed, so this window will close too.";
+    $notice.textContent = "This window will close too.";
     $notice.className = "notice";
   } else {
     $notice.textContent = "";
@@ -200,15 +206,19 @@ function moveFocus(to: number) {
 
 function toggle(i: number) {
   const row = state.rows[i];
-  if (!row) return;
+  if (!row || state.status === "copying" || state.status === "copied") return;
   row.checked = !row.checked;
   if (state.status === "error") state.status = "idle";
   render();
 }
 
 function toggleAll() {
-  const all = state.rows.every((r) => r.checked);
-  state.rows.forEach((r) => { r.checked = !all; });
+  setAll(!state.rows.every((r) => r.checked));
+}
+
+function setAll(checked: boolean) {
+  if (state.status === "copying" || state.status === "copied") return;
+  state.rows.forEach((r) => { r.checked = checked; });
   if (state.status === "error") state.status = "idle";
   render();
 }
@@ -224,7 +234,7 @@ async function removeTabs(ids: number[]) {
 
 async function run() {
   const rows = checkedRows();
-  if (rows.length === 0 || state.status === "copying") return;
+  if (rows.length === 0 || state.status === "copying" || state.status === "copied") return;
   state.status = "copying";
   render();
 
@@ -234,19 +244,33 @@ async function run() {
   } catch {
     state.status = "error";
     state.errorMessage = closeAfterCopy
-      ? "Couldn't copy to the clipboard. No tabs were closed."
-      : "Couldn't copy to the clipboard.";
+      ? "Couldn’t copy. Your tabs are still open. Try again."
+      : "Couldn’t copy. Try again.";
     render();
     return;
   }
-  if (closeAfterCopy) await removeTabs(rows.map((r) => r.id));
+  if (closeAfterCopy) {
+    // タブが消えること自体が完了のフィードバックになる
+    await removeTabs(rows.map((r) => r.id));
+  } else {
+    // 画面に何も変化がないので、閉じる前に完了を伝える
+    state.status = "copied";
+    render();
+    await new Promise((resolve) => setTimeout(resolve, COPIED_MS));
+  }
   window.close();
 }
 
 document.addEventListener("keydown", (e) => {
+  // ⌘A / Ctrl+A は標準の「すべて選択」
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "a") {
+    setAll(true);
+    e.preventDefault();
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   // ボタンにフォーカスがあるときは、ボタン標準の Enter / Space に任せる
-  if (e.target === $run && (e.key === "Enter" || e.key === " ")) return;
+  if (e.target instanceof HTMLButtonElement && (e.key === "Enter" || e.key === " ")) return;
 
   switch (e.key) {
     case "ArrowDown":
@@ -280,5 +304,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 $run.addEventListener("click", run);
+$selectAll.addEventListener("click", (e) => {
+  toggleAll();
+  // マウスで押したあとは一覧に戻し、続けて Enter でコピーできるようにする
+  if (e.detail > 0) $list.focus({ preventScroll: true });
+});
+$settings.addEventListener("click", () => chrome.runtime.openOptionsPage());
 
 init();

@@ -1,0 +1,64 @@
+/* popup / options 共通のトークン。
+   色は役割で名付ける（HIG の semantic colors）。値は小さな文字でも 4.5:1 を満たすものを選ぶ */
+
+:root {
+  color-scheme: light dark;
+  --font: system-ui, -apple-system, "Hiragino Sans", sans-serif;
+
+  --window: #f5f5f7;
+  --content: #ffffff;
+  --label: #1d1d1f;
+  --label-2: #6e6e73;
+  --separator: rgba(0, 0, 0, 0.1);
+  --control-edge: #8a8a8e;
+  --fill: rgba(0, 0, 0, 0.06);
+  --fill-pressed: rgba(0, 0, 0, 0.13);
+  --accent: #0071e3;
+  --accent-pressed: #005bb8;
+  --on-accent: #ffffff;
+  --focus: rgba(0, 113, 227, 0.6);
+  --error: #c4001a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --window: #1c1c1e;
+    --content: #28282a;
+    --label: #f5f5f7;
+    --label-2: #a1a1a6;
+    --separator: rgba(255, 255, 255, 0.12);
+    --control-edge: #8e8e93;
+    --fill: rgba(255, 255, 255, 0.1);
+    --fill-pressed: rgba(255, 255, 255, 0.18);
+    --focus: rgba(77, 163, 255, 0.75);
+    --error: #ff8078;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --label-2: var(--label);
+    --separator: var(--control-edge);
+    --control-edge: var(--label);
+    --accent: #0040dd;
+    --accent-pressed: #0030a8;
+    --focus: var(--label);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+button {
+  font: 500 0.8125rem/1 var(--font);
+  color: var(--label);
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  user-select: none;
+  cursor: default;
+}
+button:active { background: var(--fill-pressed); }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }

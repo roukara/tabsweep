@@ -3,24 +3,33 @@
 <head>
   <meta charset="utf-8">
   <title>Tabsweep</title>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="popup.css">
   <script type="module" src="popup.ts"></script>
 </head>
 <body>
   <main class="panel">
-    <header class="head">
-      <h1 class="brand">Tabsweep</h1>
-      <p class="count" id="count" aria-live="polite"></p>
+    <header class="bar head">
+      <div class="heading">
+        <h1>Select Tabs to Copy</h1>
+        <p id="count" aria-live="polite"></p>
+      </div>
+      <div class="glass tools">
+        <button type="button" class="plain" id="select-all">Select All</button>
+        <button type="button" class="plain icon" id="settings" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <ul class="list" id="list" role="listbox" aria-multiselectable="true"
         aria-label="Tabs in this window" tabindex="0"></ul>
 
-    <footer class="foot">
+    <footer class="bar foot">
       <p class="notice" id="notice" role="status"></p>
-      <div class="cta-wrap">
-        <button type="button" class="cta" id="run" disabled>Copy</button>
-      </div>
+      <button type="button" class="glass primary" id="run" disabled>Copy</button>
     </footer>
   </main>
 </body>

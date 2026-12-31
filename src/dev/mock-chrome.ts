@@ -67,6 +67,11 @@ const mock = {
       console.info("[mock] tabs.create", props.url);
     },
   },
+  runtime: {
+    async openOptionsPage() {
+      console.info("[mock] runtime.openOptionsPage");
+    },
+  },
   commands: {
     async getAll() {
       return [{ name: "_execute_action", shortcut: "⌥⇧S" }];

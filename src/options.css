@@ -1,138 +1,96 @@
-/* Tabsweep options — popup.css と同じトークン */
-
-:root {
-  color-scheme: light dark;
-  --font: system-ui, -apple-system, "Hiragino Sans", sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --ground: #eceef0;
-  --dot: rgba(60, 64, 72, 0.16);
-  --glass: rgba(255, 255, 255, 0.52);
-  --glass-strong: rgba(255, 255, 255, 0.82);
-  --edge: rgba(255, 255, 255, 0.9);
-  --line: rgba(20, 24, 32, 0.08);
-  --shadow: 0 1px 2px rgba(20, 24, 32, 0.06), 0 12px 32px -12px rgba(20, 24, 32, 0.22);
-  --ink: #1d1f23;
-  --ink-2: #6b7079;
-  --ink-3: #9aa0a8;
-  --error: #b42318;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #121316;
-    --dot: rgba(220, 225, 235, 0.09);
-    --glass: rgba(40, 42, 48, 0.55);
-    --glass-strong: rgba(70, 73, 82, 0.6);
-    --edge: rgba(255, 255, 255, 0.1);
-    --line: rgba(255, 255, 255, 0.07);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -12px rgba(0, 0, 0, 0.7);
-    --ink: #eceef1;
-    --ink-2: #9a9fa8;
-    --ink-3: #6c717a;
-    --error: #ff8a80;
-  }
-}
-
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* Tabsweep options — macOS のシステム設定と同じ、グループ化したフォーム */
 
 body {
   margin: 0;
   min-height: 100vh;
-  font: 0.875rem/1.5 var(--font);
-  color: var(--ink);
-  background-color: var(--ground);
-  background-image: radial-gradient(var(--dot) 0.8px, transparent 1px);
-  background-size: 14px 14px;
-  -webkit-font-smoothing: antialiased;
+  font: 0.8125rem/1.4 var(--font);
+  color: var(--label);
+  background: var(--window);
 }
 
 .wrap {
   max-width: 34rem;
   margin: 0 auto;
-  padding: 3rem 1.25rem;
+  padding: 2.5rem 1.25rem;
   display: grid;
-  gap: 1rem;
+  gap: 1.75rem;
 }
 
-.brand { margin: 0 0 0.5rem; font-size: 1.125rem; font-weight: 600; }
-.brand span { color: var(--ink-2); font-weight: 400; }
+h1 { margin: 0; font-size: 1.375rem; line-height: 1.2; font-weight: 700; }
+h2 { margin: 0 0 0.5rem; padding: 0 0.75rem; font-size: 0.8125rem; font-weight: 600; }
+.desc { margin: -0.375rem 0 0.5rem; padding: 0 0.75rem; font-size: 0.75rem; color: var(--label-2); }
 
-.card {
-  padding: 1.25rem 1.25rem 1.125rem;
-  border-radius: 18px;
-  background: var(--glass);
-  backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: inset 0 0 0 1px var(--edge), var(--shadow);
-}
-.card h2 { margin: 0 0 0.375rem; font-size: 0.875rem; font-weight: 600; }
-.desc { margin: 0 0 0.875rem; color: var(--ink-2); font-size: 0.8125rem; }
-
-.domains { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 4px; }
-.domains li {
+.group { border-radius: 12px; background: var(--content); }
+.item {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 6px 6px 6px 12px;
-  border-radius: 10px;
-  background: var(--glass-strong);
-  box-shadow: inset 0 0 0 1px var(--edge);
-  font-family: var(--mono);
-  font-size: 0.8125rem;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+}
+label.item { user-select: none; }
+/* 区切り線は行の間だけに引く */
+.item + .item::before,
+[role="radiogroup"] + .item::before,
+.domains:not(:empty) + .item::before {
+  content: "";
+  position: absolute;
+  inset: 0 0.75rem auto;
+  border-top: 1px solid var(--separator);
+  pointer-events: none;
 }
 
-.add { display: flex; gap: 6px; }
-.add input {
+.text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.text small { display: block; font-size: 0.6875rem; color: var(--label-2); }
+
+input[type="radio"] { width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent); }
+input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 2.375rem;
+  height: 1.375rem;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--control-edge);
+  transition: background-color 150ms ease;
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 150ms ease;
+}
+.switch:checked { background: var(--accent); }
+.switch:checked::before { transform: translateX(1rem); }
+
+.domains { list-style: none; margin: 0; padding: 0; }
+
+#add-input {
   flex: 1;
   min-width: 0;
-  font: 0.8125rem var(--mono);
-  color: var(--ink);
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.add input::placeholder { color: var(--ink-3); }
-.add input:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px var(--ink-2); }
-
-button {
-  font: 500 0.75rem var(--font);
-  color: var(--ink);
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--glass-strong);
-  box-shadow: inset 0 0 0 1px var(--edge), 0 1px 2px rgba(0, 0, 0, 0.08);
-  cursor: default;
-  user-select: none;
-}
-.domains button { color: var(--ink-2); background: transparent; box-shadow: none; }
-button:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 2px var(--ink-2); }
-@media (hover: hover) and (pointer: fine) {
-  .domains button:hover { color: var(--error); }
-}
-
-.hint { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--error); }
-.hint:empty { display: none; }
-
-.radios { display: grid; gap: 6px; margin-top: 0.5rem; }
-.radios label { display: flex; align-items: center; gap: 8px; padding: 4px 0; user-select: none; }
-.radios input { accent-color: var(--ink); margin: 0; }
-.check { display: flex; align-items: center; gap: 8px; margin-top: 0.5rem; padding: 4px 0; user-select: none; }
-.check input { accent-color: var(--ink); margin: 0; }
-code, kbd {
-  font: 0.75rem var(--mono);
-  color: var(--ink-2);
-}
-kbd {
-  color: var(--ink);
-  padding: 2px 6px;
+  min-height: 1.75rem;
+  padding: 0 0.5rem;
+  font: inherit;
+  color: var(--label);
+  border: 1px solid var(--control-edge);
   border-radius: 6px;
-  background: var(--glass-strong);
-  box-shadow: inset 0 0 0 1px var(--edge), 0 1px 0 var(--line);
+  background: transparent;
 }
+#add-input::placeholder { color: var(--label-2); }
+#add-input[aria-invalid="true"] { border-color: var(--error); }
 
-.shortcut { display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem; }
+.hint { margin: 0.5rem 0 0; padding: 0 0.75rem; font-size: 0.75rem; color: var(--error); }
+.hint:empty { margin: 0; }
+
+kbd { font: inherit; color: var(--label-2); }
 
 .sr {
   position: absolute;
@@ -143,10 +101,16 @@ kbd {
   white-space: nowrap;
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  :root { --glass: var(--ground); }
-  .card { backdrop-filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .switch::before { transition: none; }
 }
 @media (prefers-contrast: more) {
-  :root { --edge: var(--ink-3); --ink-2: var(--ink); }
+  .group { box-shadow: 0 0 0 1px var(--separator); }
+  .switch::before { background: var(--content); }
+  .switch:checked::before { background: #fff; }
+}
+@media (forced-colors: active) {
+  .switch { forced-color-adjust: none; background: GrayText; }
+  .switch::before { background: Canvas; }
+  .switch:checked { background: Highlight; }
 }
