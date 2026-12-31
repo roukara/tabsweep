@@ -123,7 +123,7 @@
 ## 5. 画面設計
 
 - UIのラベルはすべて英語にする。この仕様書の「チェック」は、UIでは `Select` / `selected` と書く
-- デザインは Human Interface Guidelines の考え方に従う。判断の理由は [plan.md](plan.md) §5 を参照
+- デザインは Human Interface Guidelines の考え方に従う
 
 **ポップアップと設定画面に共通すること**
 
