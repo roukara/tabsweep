@@ -339,7 +339,8 @@ clipboard.writeText
 | `clipboardWrite` | ポップアップからクリップボードに確実に書き込むため |
 
 - `host_permissions` は**要求しない**（ページの中身には触れない）
-- 外部との通信はしない。データは端末とChromeの同期の外に出ない
+- タブの一覧や設定を外部に送らない。データは端末とChromeの同期の外に出ない
+- 通信は、一覧に出すfaviconの画像を各サイトのURL（`favIconUrl`）から読み込むときだけ発生する
 - service worker（background）は**使わない**。ポップアップと設定画面だけで完結する
 
 ### 10.2 ファイル構成

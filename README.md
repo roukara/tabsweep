@@ -100,3 +100,7 @@ Vite + TypeScriptで書かれています。実行時の依存パッケージは
 | `npm run typecheck` | 型チェックだけを実行する |
 
 画面や動作の詳しい仕様は [docs/spec.md](docs/spec.md) にあります。
+
+## ライセンス
+
+[MIT License](LICENSE)
